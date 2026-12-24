@@ -332,6 +332,13 @@ function render(d){
     fmt(d.at.getHours()) + ":" + (d.at.getMinutes() < 10 ? "٠" : "") + fmt(d.at.getMinutes());
   show("dash");
 }
+
+function currentVersion(){
+  return fetch(BASE + "/zad/release?key=" + KEY)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ return j && j.fields && j.fields.ver ? j.fields.ver.stringValue : null; })
+    .catch(function(){ return null; });
+}
 function fillRows(id, rows, emptyText){
   var ul = document.getElementById(id);
   ul.textContent = "";
