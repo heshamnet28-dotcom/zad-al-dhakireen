@@ -42,6 +42,7 @@ a{color:var(--gold-2);text-decoration:none}
 .bcol .bn{font-size:9.5px;color:var(--gold-2);font-weight:700}
 /* lists */
 ul.rows{list-style:none;margin:0;padding:0}
+.note{font-size:10.5px;color:var(--ink-2);opacity:.85;margin:-4px 0 6px;line-height:1.6}
 ul.rows li{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(232,201,107,.16);font-size:13px}
 ul.rows li:last-child{border-bottom:0}
 ul.rows .nm{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -113,7 +114,9 @@ ul.rows .num{flex:0 0 auto;font-size:12px;color:var(--ink-2);min-width:42px;text
 
     <div class="card">
       <h2>أكثر الشاشات استخدامًا</h2>
+      <div class="note" id="screen-note"></div>
       <ul class="rows" id="screenList"></ul>
+      <div class="note" id="content-note" hidden></div>
     </div>
   </section>
 
@@ -127,40 +130,33 @@ ul.rows .num{flex:0 0 auto;font-size:12px;color:var(--ink-2);min-width:42px;text
 /* =====================================================================
    إعدادات القراءة من Firestore
    ---------------------------------------------------------------------
-   التطبيق بيسجّل مستندات مجهولة في مجموعتين:
-     zad_installs  مستند لكل تثبيت، ومعرّفه هو معرّف التثبيت (d).
-     zad_usage     مستند لكل فتح، ومستند لكل شاشة.
-                   مستند الفتح من غير حقل الشاشة، ومستند الشاشة فيه اسم الشاشة.
-   الحقول المستخدمة فعليًا:
-     t  وقت الحدث (timestamp)      d  معرّف التثبيت العشوائي
-     m  موديل الجهاز               b  نوع البناء (public / …)
-     v  إصدار التطبيق              s  اسم التطبيق
-   الحساب: الفتحات = كل مستندات zad_usage − مستندات الشاشات.
-   حقل الشاشة بيتعرّف من البيانات نفسها (أول حقل من القائمة بيظهر فيه مستندات).
+   zad_installs  مستند لكل تثبيت، ومعرّفه هو معرّف التثبيت (d).
+   zad_usage     مستند لكل فتح، ولكل شاشة، ولكل فتح محتوى.
+   الحقول (١.٠.٦٣ وأحدث):
+     t  وقت الحدث (timestamp)      d  معرّف التثبيت
+     m  موديل الجهاز               b  نوع البناء
+     v  إصدار التطبيق              s  اسم الشاشة
+     c  عنوان المحتوى (لما المستخدم يفتح مادة/قصة/ذكر)
+   الفتحات = كل المستندات − مستندات الشاشات (s) − مستندات المحتوى (c).
    ===================================================================== */
 var PROJECT = "zad-aldhakireen";
 var KEY = "AIzaSyCG0jOPR40ux-oBUAl8jOh-_WuX7ukXs5s";
 var BASE = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 var USAGE = "zad_usage";
 var INSTALLS = "zad_installs";
-var SCREEN_FIELDS = ["screen", "sc", "p", "pg", "scr"];
+var SCREEN_FIELDS = ["s", "screen", "sc", "p", "pg", "scr"];
+var CONTENT_FIELD = "c";
+var TOP_LIMIT = 2000;
+var SHORT_NAME = 24;   /* أسماء الشاشات قصيرة؛ الأطول من كده عنوان محتوى */
 
-var SCREENS = [
-  "الرئيسية","الأذكار","المصحف","مواقيت الصلاة","القبلة","المساجد والمصليات",
-  "السبحة الإلكترونية","الصلاة على النبي","أسماء الله الحسنى","وضع قبل النوم",
-  "الثلث الأخير من الليل","دليل الحج والعمرة","حاسبة الزكاة","المناسبات الإسلامية",
-  "المكتبة الصوتية","نوادر القراءات","الإذاعة","تحميلات الصوت","الختمة","خطة الحفظ",
-  "تفسير القرآن","البحث في القرآن","الموسوعة","عالم الأطفال","المسابقة الأسبوعية",
-  "تحدي اليوم","المفضلة","إحصائيات عبادتي","الإعدادات","حسابي وبياناتي"
-];
 var VERSIONS = ["1.0.63", "1.0.62"];
 var DAYS = 14;
-var CACHE_KEY = "zad_stats_v3";
+var CACHE_KEY = "zad_stats_v5";
 var CACHE_MS = 5 * 60 * 1000;
 
 var qs = new URLSearchParams(location.search);
 var MOCK = qs.get("mock") === "1";
-var DEMO = qs.get("demo"); // empty | error — للعرض المحلي فقط
+var DEMO = qs.get("demo");
 
 var AR = "٠١٢٣٤٥٦٧٨٩";
 function fmt(n){
@@ -177,7 +173,6 @@ function aggBody(coll, filters){
   return { structuredAggregationQuery:{ structuredQuery:q, aggregations:[{alias:"n", count:{}}] } };
 }
 function eq(f,v){ return {fieldFilter:{field:{fieldPath:f}, op:"EQUAL", value:{stringValue:v}}}; }
-function isNull(f){ return {unaryFilter:{op:"IS_NULL", field:{fieldPath:f}}}; }
 function notNull(f){ return {unaryFilter:{op:"IS_NOT_NULL", field:{fieldPath:f}}}; }
 function rangeTs(f, from, to){
   return [
@@ -206,6 +201,29 @@ function count(coll, filters){
   });
 }
 
+/* نقرأ حقل الشاشة فقط (mask) لحد TOP_LIMIT مستند، ونجمّع في الصفحة. */
+function sampleScreens(field){
+  var counts = {}, total = 0, token = "", pages = 0;
+  function next(){
+    if (pages >= 8 || total >= TOP_LIMIT) return Promise.resolve({counts:counts, total:total});
+    pages++;
+    var url = BASE + "/" + USAGE + "?key=" + KEY + "&pageSize=300&mask.fieldPaths=" + field +
+              (token ? "&pageToken=" + encodeURIComponent(token) : "");
+    return fetch(url).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j) return {counts:counts, total:total};
+      (j.documents || []).forEach(function(doc){
+        var f = doc.fields || {};
+        var v = f[field] && f[field].stringValue;
+        if (v && v.length <= SHORT_NAME) { counts[v] = (counts[v] || 0) + 1; total++; }
+      });
+      token = j.nextPageToken || "";
+      if (!token) return {counts:counts, total:total};
+      return next();
+    });
+  }
+  return next();
+}
+
 function load(){
   var now = new Date();
   var days = [];
@@ -215,44 +233,43 @@ function load(){
     days.push({ start:s, end:e, label:dayLabel(s) });
   }
 
-  /* ١) نعرف حقل الشاشة من البيانات: أول حقل بيظهر فيه مستندات هو المقصود */
   var probes = SCREEN_FIELDS.map(function(f){ return count(USAGE, [notNull(f)]); });
+  probes.push(count(USAGE, [notNull(CONTENT_FIELD)]));
 
   return Promise.all(probes).then(function(probeCounts){
+    var contentDocs = probeCounts[probeCounts.length - 1];
     var screenField = null, screensCount = 0;
     for (var i = 0; i < SCREEN_FIELDS.length; i++) {
       if (probeCounts[i] > 0) { screenField = SCREEN_FIELDS[i]; screensCount = probeCounts[i]; break; }
     }
 
     var jobs = [];
-    jobs.push(count(USAGE, []));      // كل مستندات الاستخدام
-    jobs.push(count(INSTALLS, []));   // الأجهزة المثبَّتة
-    days.forEach(function(d){         // نشاط يومي (فتح + شاشات)
+    jobs.push(count(USAGE, []));
+    jobs.push(count(INSTALLS, []));
+    days.forEach(function(d){
       jobs.push(count(USAGE, rangeTs("t", d.start.toISOString(), d.end.toISOString())));
     });
     VERSIONS.forEach(function(v){ jobs.push(count(USAGE, [eq("v", v)])); });
-    if (screenField) {
-      SCREENS.forEach(function(sc){ jobs.push(count(USAGE, [eq(screenField, sc)])); });
-    }
 
-    return Promise.all(jobs).then(function(res){
+    var topJob = screenField ? sampleScreens(screenField) : Promise.resolve({counts:{}, total:0});
+
+    return Promise.all([Promise.all(jobs), topJob]).then(function(both){
+      var res = both[0], top = both[1];
       var i = 0;
       var totalDocs = res[i++];
       var installs = res[i++];
       var daily = days.map(function(d){ return {label:d.label, n:res[i++]}; });
       var vers = VERSIONS.map(function(v){ return {name:v, n:res[i++]}; });
-      var screens = [];
-      if (screenField) {
-        screens = SCREENS.map(function(sc){ return {name:sc, n:res[i++]}; })
-          .filter(function(x){ return x.n > 0; })
-          .sort(function(a,b){ return b.n - a.n; })
-          .slice(0, 8);
-      }
-      var opens = Math.max(0, totalDocs - screensCount);
+
+      var screens = Object.keys(top.counts).map(function(k){ return {name:k, n:top.counts[k]}; })
+        .sort(function(a,b){ return b.n - a.n; })
+        .slice(0, 8);
+
       return {
-        total: opens, docs: totalDocs, screenDocs: screensCount,
-        installs: installs, daily: daily, versions: vers,
-        screens: screens, screenField: screenField, at: new Date()
+        total: Math.max(0, totalDocs - screensCount - contentDocs),
+        docs: totalDocs, screenDocs: screensCount, contentDocs: contentDocs,
+        installs: installs, daily: daily, versions: vers, screens: screens,
+        screensSampled: top.total, screenField: screenField, at: new Date()
       };
     });
   });
@@ -272,8 +289,9 @@ function render(d){
 
   var sub = document.getElementById("k-total-sub");
   if (sub) {
-    if (d.screenDocs > 0) {
-      sub.textContent = fmt(d.docs) + " مستند − " + fmt(d.screenDocs) + " شاشة";
+    if (d.screenDocs > 0 || d.contentDocs > 0) {
+      sub.textContent = fmt(d.docs) + " مستند − " + fmt(d.screenDocs) + " شاشة" +
+        (d.contentDocs ? " − " + fmt(d.contentDocs) + " محتوى" : "");
     } else {
       sub.textContent = "فتح التطبيق";
     }
@@ -297,6 +315,17 @@ function render(d){
   var vrows = d.versions.filter(function(v){ return v.n > 0; });
   fillRows("verList", vrows.map(function(v){ return {name:"نسخة " + v.name, n:v.n}; }), "مفيش نسخ مسجّلة لسه");
   fillRows("screenList", d.screens.map(function(s){ return {name:s.name, n:s.n}; }), "مفيش شاشات مسجّلة لسه");
+
+  var note = document.getElementById("screen-note");
+  if (note) note.textContent = d.screensSampled ? "من آخر " + fmt(d.screensSampled) + " زيارة شاشة" : "";
+
+  var cnote = document.getElementById("content-note");
+  if (cnote) {
+    cnote.textContent = d.contentDocs
+      ? "وفتحات المحتوى (قصص وأذكار ومواد) بتتسجّل لوحدها: " + fmt(d.contentDocs) + " — مش محسوبة في الترتيب"
+      : "";
+    cnote.hidden = !d.contentDocs;
+  }
 
   document.getElementById("updated").textContent = "آخر تحديث: " +
     fmt(d.at.getDate()) + "/" + fmt(d.at.getMonth()+1) + " " +
