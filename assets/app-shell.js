@@ -57,6 +57,13 @@
 
   /* ---------- category tiles: the app's own icons ---------- */
   function paintTiles() {
+    var dt = null;
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        clearTimeout(dt);
+        dt = setTimeout(function () { safe(paintSectionIcons); }, 60);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     var grid = $("#catGrid");
     if (!grid) return;
     $$(".cat-tile", grid).forEach(function (tile, i) {
@@ -256,15 +263,144 @@
     });
   }
 
+
+  /* ---------- the app's own content, one file, refreshed each release ---------- */
+  var CONTENT_OK = false;
+  function renderSadaqaDuas(list) {
+    var ul = document.querySelector("#sadaqaCard .duas ul");
+    if (!ul || !list || !list.length) return;
+    ul.innerHTML = "";
+    list.forEach(function (t) {
+      var li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+  }
+  function applyContent(c) {
+    if (!c) return;
+    if (c.adhkar && c.adhkar.length) { DB.adhkar.length = 0; c.adhkar.forEach(function (x) { DB.adhkar.push(x); }); }
+    if (c.library && c.library.length) { DB.library.length = 0; c.library.forEach(function (x) { DB.library.push(x); }); }
+    if (c.nafha && c.nafha.length) { DB.nafha.length = 0; c.nafha.forEach(function (x) { DB.nafha.push(x); }); }
+    if (c.hikam && c.hikam.length && typeof HIKAM !== "undefined") { HIKAM.length = 0; c.hikam.forEach(function (x) { HIKAM.push(x); }); }
+    if (c.ayahRefs && c.ayahRefs.length && typeof AYAH_REFS !== "undefined") { AYAH_REFS.length = 0; c.ayahRefs.forEach(function (x) { AYAH_REFS.push(x); }); }
+    if (c.reciters && c.reciters.length && typeof RECITERS !== "undefined") { RECITERS.length = 0; c.reciters.forEach(function (x) { RECITERS.push(x); }); }
+    if (c.radios && c.radios.length && typeof RADIOS !== "undefined") { RADIOS.length = 0; c.radios.forEach(function (x) { RADIOS.push(x); }); }
+    if (c.adhkar && typeof AZKAR_DALIL !== "undefined") {
+      Object.keys(AZKAR_DALIL).forEach(function (k) { delete AZKAR_DALIL[k]; });
+      c.adhkar.forEach(function (sec) {
+        (sec.items || []).forEach(function (it, i) { if (it.d) AZKAR_DALIL[sec.id + ":" + i] = it.d; });
+      });
+    }
+    if (c.sadaqaDuas) renderSadaqaDuas(c.sadaqaDuas);
+    CONTENT_OK = true;
+    if (typeof window.renderHomeGrids === "function") window.renderHomeGrids();
+    decorate();
+  }
+  function loadContent() {
+    fetch("assets/content.json", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (c) { applyContent(c); })
+      .catch(function () {});
+  }
+
+
+  /* ---------- the app's drawn icons inside the indexes ---------- */
+  /* Tile art taken from the app's own table (CatUI <clinit> in classes.dex):
+     {title, key, "@icon"} per category and {title, "ix_..."} per section.
+     Only names the app itself gives an icon for are listed; the rest keep what they had. */
+  var TILE_ICONS = {
+    "الأذكار": "cat_adhkar.png", "المصحف والقرآن": "cat_quran.png", "الصلاة": "cat_prayer.png",
+    "الصوتيات": "cat_audio.png", "العبادات والمواسم": "cat_worship.png",
+    "المكتبة والموسوعة": "cat_library.png", "عالم الأطفال": "cat_kids.png",
+    "أنشطتي": "cat_activity.png", "البحث": "cat_search.png", "الإعدادات": "cat_settings.png",
+    "عالم أطفال": "cat_kids.png", "حسابي وبياناتي": "ix_s4_08.png",
+
+    "أذكار الصباح": "ix_s1_03.png", "أذكار المساء": "ix_s1_01.png", "أذكار النوم": "ix_s1_02.png",
+    "أذكار الصلاة": "ix_s1_04.png", "أذكار بعد الصلاة": "ix_s1_05.png", "أذكار الرقية": "ix_s1_06.png",
+    "أذكار المنزل": "ix_s1_07.png", "أذكار الطعام والشراب": "ix_s1_08.png",
+    "أذكار الوضوء والخلاء": "ix_s1_09.png", "أذكار اللباس": "ix_s1_10.png",
+    "أذكار السفر والركوب": "ix_s1_11.png", "أذكار الأذان": "ix_s1_12.png",
+    "أذكار الاستخارة والكرب": "ix_n_istikhara.png", "أذكار المطر والهلال": "ix_s1_14.png",
+    "أذكار المريض والميت": "ix_s1_15.png", "أذكار المجلس والسوق": "ix_s1_16.png",
+    "أذكار أدعية جامعة": "ix_s2_01.png",
+
+    "تفسير القرآن": "ix_s3_08.png", "الأنبياء": "ix_s3_09.png", "أحاديث": "ix_s3_10.png",
+    "السيرة": "ix_s4_13.png", "الصحابة": "ix_s3_11.png", "المكتبة": "ix_s3_12.png",
+    "فتاوى": "ix_s3_13.png", "العقيدة": "ix_s3_14.png", "قصص قرآن": "ix_s3_15.png",
+    "وصايا": "ix_s4_14.png", "التاريخ الإسلامي": "ix_s3_16.png", "أسئلة وأجوبة": "ix_s4_01.png",
+
+    "المصحف الشريف": "ix_s2_02.png", "الختمة": "ix_s2_03.png", "الختمة الذكية": "ix_s2_04.png",
+    "الختمة الجماعية والتحديات": "ix_s2_05.png", "خطة الحفظ للكبار": "ix_s2_06.png",
+    "البحث في القرآن": "ix_s2_07.png", "ترجمات المعاني": "ix_s2_08.png",
+    "آيات لقلبك": "ix_s2_09.png", "مواقيت الصلاة": "ix_s2_10.png", "القبلة": "ix_s2_12.png",
+    "المكتبة الصوتية": "ix_s2_13.png", "نوادر القراءات": "ix_s2_14.png",
+    "الإذاعة": "ix_s2_15.png", "تحميلات الصوت": "ix_s2_16.png",
+    "أسماء الله الحسنى": "ix_n_names.png", "الثلث الأخير من الليل": "ix_s3_01.png",
+    "رمضان": "ix_s3_02.png", "المواسم والعبادات الموسمية": "ix_s3_03.png",
+    "دليل الحج والعمرة": "ix_s3_04.png", "حاسبة الزكاة": "ix_s3_05.png",
+    "المناسبات الإسلامية": "ix_s3_06.png", "التقويم والتحويل": "ix_s3_07.png",
+    "المفضلة": "ix_s4_10.png", "إحصائيات عبادتي": "ix_s4_02.png",
+    "المسابقة الأسبوعية": "ix_s4_03.png", "تحدي اليوم": "ix_s4_04.png",
+    "بطاقات المشاركة": "ix_s4_05.png", "بحث": "ix_s4_11.png", "البحث الصوتي": "ix_s4_06.png"
+  };
+
+  /* Rows whose table entry in the app carries only a title and no icon name.
+     The app builds the tile icon image only when the name starts with "@";
+     with no name it adds no image at all and the cell keeps just its
+     coloured background and its title. So these tiles carry no glyph. */
+  var NO_ICON = ["الاستيقاظ", "أذكار المسجد", "المساجد", "السبحة",
+                 "وضع قبل النوم", "أدعية الأنبياء", "فضائل", "ركن الأطفال",
+                 "الصلاة على النبي"];
+
+  function paintSectionIcons() {
+    $$("#detailBody .cat-tile").forEach(function (t) {
+      var b = t.querySelector("b");
+      if (!b) return;
+      var name = b.textContent.trim();
+      var file = TILE_ICONS[name];
+      var ic = t.querySelector(".ct-ic");
+      if (!file) {
+        if (!ic || ic.dataset.zadBlank === "1") return;
+        var blank = false;
+        NO_ICON.forEach(function (k) { if (name.indexOf(k) >= 0) blank = true; });
+        if (!blank) return;
+        ic.dataset.zadBlank = "1";
+        ic.textContent = "";
+        return;
+      }
+      if (!ic || ic.dataset.zadIcon === file) return;
+      ic.dataset.zadIcon = file;
+      t.dataset.zadIcon = "1";
+      ic.style.background = "transparent";
+      ic.innerHTML = '<img class="ci" alt="" src="assets/' + file +
+        '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">';
+    });
+  }
+
+
+  /* ---------- reading screen: fade the text edge when the dhikr scrolls ---------- */
+  function readerFade() {
+    $$(".azrpage .azr .dhikr.inview .txt").forEach(function (t) {
+      var over = t.scrollHeight - t.clientHeight;
+      var more = over > 6;
+      var atEnd = t.scrollTop + t.clientHeight >= t.scrollHeight - 6;
+      var atTop = t.scrollTop <= 2;
+      t.classList.toggle("zadfade", more && !atEnd);
+      t.classList.toggle("zadfade-top", more && !atEnd && !atTop);
+    });
+  }
+
   function decorate() {
     safe(addHeader);
     safe(fixNav);
     safe(addRadio);
     safe(paintTiles);
+    safe(paintSectionIcons);
     safe(kidsIcon);
     safe(salawatArt);
     safe(adhkarArt);
     safe(reorder);
+    safe(readerFade);
     safe(noNotifications);
     safe(function () {
       cleanEmoji($("#v-home")); cleanEmoji($("#shareAppCard"));
@@ -277,6 +413,7 @@
   function boot() {
     decorate();
     safe(loadRelease);
+    safe(loadContent);
     var grid = $("#catGrid");
     if (grid && window.MutationObserver) {
       var t = null;
@@ -289,8 +426,11 @@
       if (e.target && e.target.closest && e.target.closest("[data-nav]")) {
         setTimeout(decorate, 80);
         setTimeout(decorate, 400);
+        setTimeout(decorate, 1200);
       }
     });
+    document.addEventListener("scroll", function () { safe(readerFade); }, true);
+    window.addEventListener("resize", function () { safe(readerFade); });
     var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
     if (mq && mq.addEventListener) mq.addEventListener("change", repaintRadio);
     [300, 900, 1800, 3000, 5000].forEach(function (ms) {

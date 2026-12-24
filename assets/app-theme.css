@@ -236,3 +236,63 @@ body::after{
 #voiceFab{display:none}
 .update-note{display:none !important}
 .zad-hide{display:none !important}
+
+/* reading screen: keep the prev/next circles off the text */
+.azr-stage .dhikr, .azr-stage > * { padding-inline: 60px; }
+.azr-nav{
+  width:30px;height:30px;font-size:16px;
+  background:rgba(6,36,20,.92);border:1px solid var(--gold);color:var(--gold);
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+.azr-nav.prev{inset-inline-start:5px}
+.azr-nav.next{inset-inline-end:5px}
+[data-theme="light"] .azr-nav{background:rgba(255,253,246,.95);color:#8a6512;border-color:#d9b757}
+
+/* reading screen: fit above the fixed nav, and let long text scroll inside the stage */
+#v-detail:has(#detailBody.azrpage){
+  height:calc(100dvh - 72px - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - 72px - env(safe-area-inset-bottom,0px));
+  overflow:hidden;padding-bottom:0;
+}
+#v-detail:has(#detailBody.azrpage) .wrap{
+  height:100%;max-height:100%;display:flex;flex-direction:column;min-height:0;
+}
+.azrpage{flex:1 1 auto;min-height:0;height:auto !important;max-height:none !important}
+.azrpage .azr{height:100% !important;min-height:0;padding-bottom:6px}
+.azrpage .azr-stagewrap{flex:1 1 auto !important;min-height:0;max-height:none !important}
+.azrpage .azr-stage{height:100% !important}
+.azrpage .azr .dhikr.inview{
+  height:100%;min-height:0;box-sizing:border-box;
+  display:flex;flex-direction:column;
+}
+.azrpage .azr .dhikr.inview .txt{flex:1 1 auto;min-height:0;overflow-y:auto}
+.azrpage .azr-circle{width:104px;height:104px}
+.azrpage .azr-countrow{margin-top:4px;margin-bottom:6px}
+.azrpage .azr-dots{margin-top:4px}
+.azrpage .azr-tools{margin-bottom:6px}
+/* reading screen: soft fade at the text edge when the dhikr scrolls (nothing over the buttons) */
+.azrpage .azr .dhikr.inview .txt.zadfade{
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 38px),transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 38px),transparent 100%);
+}
+.azrpage .azr .dhikr.inview .txt.zadfade-top{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 38px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 38px),transparent 100%);
+}
+/* the reading screen owns the whole viewport: no page scroll under it */
+body:has(#detailBody.azrpage){padding-bottom:0;overflow:hidden}
+/* reading text: match the app's own metrics (20sp at 100%, Amiri 1.758em x 1.25 line spacing = 43.95px) */
+.azrpage .azr .dhikr .txt{
+  font-size:calc(var(--text-size) * 0.87);
+  line-height:2.2;
+}
+/* the same reader as the app for library and tafsir text: 20px at 100%, 1.25 line spacing */
+#detailBody .reader-text{
+  font-size:calc(var(--text-size) * 0.87);
+  line-height:2.2;
+}
+/* reader cards that carried their own inline size come along too (font previews keep theirs) */
+#detailBody .reader-text[style]:not([id]){
+  font-size:calc(var(--text-size) * 0.87) !important;
+  line-height:2.2;
+}
