@@ -1,0 +1,238 @@
+/* ===== Zad Al-Dhakireen — web theme matching the Android app ===== */
+
+@font-face{font-family:"Tajawal";src:url("Tajawal-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("Tajawal-Bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Amiri Zad";src:url("Amiri-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Amiri Zad";src:url("AmiriQuran-Regular.ttf") format("truetype");font-weight:700;font-display:swap}
+
+:root{
+  --bg:#06140c; --card:#0c2a19; --ink:#f6eed6; --ink-2:#c9b993;
+  --line:rgba(232,201,107,.28); --gold:#e8c96b; --gold-2:#f2d98a; --gold-soft:#1d2c1c;
+  --green:#0a5c30; --green-2:#0f7a41; --green-d:#04220f; --gtx:#f2d98a;
+  --shadow:0 4px 18px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f7f1e1; --card:#fffdf6; --ink:#14261b; --ink-2:#5c6b59;
+  --line:rgba(176,138,44,.34); --gold:#a97b12; --gold-2:#d9b757; --gold-soft:#f6ecd2;
+  --green:#0a5c30; --green-2:#0d7a3f; --green-d:#063a1f; --gtx:#0a5c30;
+  --shadow:0 3px 14px rgba(60,45,10,.10);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#06140c; --card:#0c2a19; --ink:#f6eed6; --ink-2:#c9b993;
+  --line:rgba(232,201,107,.28); --gold:#e8c96b; --gold-2:#f2d98a; --gold-soft:#1d2c1c;
+  --green:#0a5c30; --green-2:#0f7a41; --green-d:#04220f; --gtx:#f2d98a;
+  --shadow:0 4px 18px rgba(0,0,0,.45); color-scheme:dark;
+}
+body{
+  font-family:"Tajawal","Segoe UI",Tahoma,system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  letter-spacing:0;
+}
+/* thin gold frame around the whole app, like the app's screen border */
+body::after{
+  content:"";position:fixed;inset:5px;border:1px solid var(--line);
+  border-radius:14px;pointer-events:none;z-index:60;
+}
+@media (max-width:520px){ body::after{inset:4px;border-radius:12px} }
+
+/* ---------- header ---------- */
+.zad-head{
+  max-width:640px;margin:0 auto;padding:10px 14px 2px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.zad-head .zh-title{
+  font-weight:900;font-size:23px;color:var(--gold);
+  text-shadow:0 1px 0 rgba(255,255,255,.12);
+}
+.zad-head .zh-title{text-shadow:0 0 14px rgba(232,201,107,.22)}
+.zad-head .zh-orn{color:var(--gold);opacity:.85;font-size:15px;letter-spacing:2px}
+
+/* ---------- prayer strip ---------- */
+.pstrip{
+  background:linear-gradient(160deg,var(--green-d),var(--green));
+  border-bottom:1px solid var(--gold);
+  border-radius:0 0 18px 18px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 0 10px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+  position:relative;
+}
+.pstrip::before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-2),transparent);opacity:.7;
+}
+.pstrip .next-label{color:rgba(255,244,214,.72);font-size:11px;font-weight:700}
+.pstrip .next-name{color:var(--gold-2);font-size:19px;font-weight:900}
+.pstrip .next-count,.pstrip .clock{color:#fff6dd;font-weight:900;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.pstrip .loc-name{color:var(--gold-2);border-color:rgba(232,201,107,.45);background:rgba(0,0,0,.18)}
+.pstrip .date-pill{background:rgba(0,0,0,.18);border:1px solid rgba(232,201,107,.28);color:rgba(255,246,221,.9)}
+.pstrip .ptimes .pt{border:1px solid rgba(232,201,107,.28);background:rgba(0,0,0,.16);color:#fff6dd}
+.pstrip .ptimes .pt.now{background:linear-gradient(160deg,var(--gold-2),var(--gold));color:#231d02;border-color:var(--gold-2)}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:14px;
+}
+.card.sadaqa,.sadaqa{
+  background:
+    radial-gradient(circle at 100% 0%,rgba(232,201,107,.16),transparent 55%),
+    var(--card);
+  border:1px solid var(--gold-2);
+  box-shadow:0 4px 18px rgba(120,90,20,.12), inset 0 0 0 3px rgba(232,201,107,.10);
+}
+.sadaqa h2{color:var(--gold);font-weight:900}
+.sadaqa-ic{color:var(--gold);font-size:18px}
+#seasonBanner span{color:var(--gold)}
+.sadaqa .dua,.sadaqa .aya{color:var(--ink-2)}
+.sadaqa .names li{color:var(--ink)}
+.sadaqa .duas-title{color:var(--gold)}
+
+/* ---------- section titles ---------- */
+.sec-title{color:var(--gold);font-weight:900;font-size:17px}
+.sec-title::after{background:linear-gradient(90deg,var(--line),transparent)}
+.sec-title::before{content:"❁";color:var(--gold);font-size:12px;opacity:.85}
+
+/* ---------- category grid: 4 per row, app icons ---------- */
+.cat-grid{grid-template-columns:repeat(4,1fr);gap:14px 8px}
+@media (max-width:340px){.cat-grid{grid-template-columns:repeat(4,1fr);gap:11px 5px}}
+.cat-tile b{font-size:12.5px;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.25}
+.cat-tile small{font-size:10.5px;color:var(--gold)}
+.cat-tile .ct-ic{
+  width:100%;aspect-ratio:1/1;border-radius:50%;
+  border:1px solid var(--line);background:transparent;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+  overflow:hidden;position:relative;
+}
+.cat-tile .ct-ic::after{display:none}
+.cat-tile .ct-ic img,.cat-tile .ct-ic .ci{
+  width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;
+}
+.cat-tile .ct-ic .ci{background-size:cover;background-position:center}
+
+/* ---------- أذكار اليوم + المصحف : art cards ---------- */
+.smart{
+  position:relative;overflow:hidden;color:#fff;min-height:132px;
+  background:linear-gradient(180deg,rgba(4,34,15,.15),rgba(4,34,15,.82)),url("hc_morning.jpg") center/cover no-repeat;
+  border:1px solid var(--gold-2);border-radius:16px;
+  padding:14px 14px;align-items:flex-end;justify-content:space-between;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+}
+.smart.evening{background-image:linear-gradient(180deg,rgba(4,20,34,.12),rgba(4,24,34,.86)),url("hc_evening.jpg")}
+.smart b{font-size:16px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85);display:block;line-height:1.25}
+.smart span{color:rgba(255,255,255,.92);font-size:11.5px;text-shadow:0 1px 6px rgba(0,0,0,.85);display:block;margin-top:2px}
+.smart .go{
+  background:linear-gradient(160deg,var(--gold-2),var(--gold));color:#231d02;
+  border-radius:10px;padding:8px 13px;font-weight:900;font-size:13px;
+  box-shadow:0 3px 10px rgba(0,0,0,.3);
+}
+.quran-btn{
+  position:relative;overflow:hidden;color:#fff6dd;text-shadow:0 1px 6px rgba(0,0,0,.7);
+  background:linear-gradient(180deg,rgba(4,34,15,.02),rgba(4,34,15,.62)),url("hc_quran.jpg") center/cover no-repeat;
+  border:1px solid var(--gold-2);border-radius:16px;min-height:132px;
+  display:flex;align-items:flex-end;justify-content:center;
+  font-weight:900;font-size:13px;padding:12px 8px;line-height:1.35;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+}
+
+/* ---------- radio banner ---------- */
+.zad-radio{
+  display:block;width:100%;margin-top:14px;padding:0;border:1px solid var(--gold-2);
+  border-radius:16px;overflow:hidden;background:#06240f;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);position:relative;
+}
+.zad-radio img{display:block;width:100%;height:auto}
+.zad-radio .live{
+  position:absolute;top:8px;inset-inline-start:10px;display:flex;align-items:center;gap:5px;
+  background:rgba(0,0,0,.45);border:1px solid rgba(232,201,107,.5);border-radius:20px;
+  padding:2px 8px;font-size:10.5px;color:#ffe9a8;font-weight:700;
+}
+.zad-radio .live i{width:7px;height:7px;border-radius:50%;background:#e5352b;display:block;animation:zadpulse 1.6s infinite}
+@keyframes zadpulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- pills row ---------- */
+.qa-btn{
+  border:1px solid var(--line);background:var(--card);color:var(--gtx);
+  border-radius:14px;font-weight:700;
+}
+
+/* ---------- today counter ---------- */
+.today-slim{border-radius:14px;padding:9px 13px}
+.today-count .num{color:var(--gold)}
+
+/* ---------- salawat card: the app's own art ---------- */
+#salawatCard{
+  padding:0;border:1px solid var(--gold-2);border-radius:16px;overflow:hidden;
+  background:#06240f;position:relative;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+}
+#salawatCard .home-salawat{
+  background:url("salawat_card.jpg") center/cover no-repeat;
+  aspect-ratio:1584/538;width:100%;display:block;position:relative;
+}
+#salawatCard .salawat-medal{display:none}
+#salawatCard .salawat-info{
+  position:absolute;left:27%;right:27%;bottom:8%;text-align:center;
+  color:#f6ecd2;text-shadow:0 1px 6px rgba(0,0,0,.9);line-height:1.3;
+}
+#salawatCard .salawat-info .st{display:none}
+#salawatCard .salawat-info .sc{font-size:clamp(9px,2.5vw,11.5px);color:#f6ecd2;display:block;font-weight:700}
+#salawatCard .salawat-info .sc b{color:var(--gold-2);font-size:13px}
+#salawatCard .progress{display:none}
+#salawatCard .salawat-open-arr{display:none}
+#salawatCard .zad-count{
+  position:absolute;right:8.2%;top:50%;transform:translateY(-50%);
+  width:19%;aspect-ratio:1/1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:clamp(16px,5.2vw,26px);color:#fff8e0;
+  text-shadow:0 1px 6px rgba(0,0,0,.8);
+}
+
+/* ---------- kids card ---------- */
+#kidsCard{border:1px solid var(--gold-2);border-radius:16px}
+.kids-medal{width:56px;height:56px;border-radius:50%;border:1px solid var(--gold-2);overflow:hidden;background:transparent}
+.kids-medal svg{display:none}
+.kids-medal::after{content:"";position:absolute;inset:0}
+.kids-info .kt{color:var(--gold);font-weight:900}
+.kids-info .ks{color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kids-info .kt{font-size:14.5px}
+.kids-medal{flex:0 0 56px}
+
+/* ---------- share + version ---------- */
+.share-card{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.share-card h3{color:var(--gold)}
+.share-main,.share-copy,.share-apk{
+  border-radius:12px;font-weight:700;
+}
+.share-main{background:linear-gradient(160deg,var(--green-2),var(--green));color:#fff6dd;border:1px solid var(--gold-2)}
+.share-apk{background:var(--gold-soft);color:var(--gtx);border:1px solid var(--line)}
+.zad-ver{
+  margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:9px 11px;
+  background:linear-gradient(180deg,rgba(232,201,107,.10),transparent);
+  font-size:12.5px;color:var(--ink-2);line-height:1.6;
+}
+.zad-ver b{color:var(--gold);font-size:13.5px}
+.zad-ver .zad-note{display:block;margin:3px 0 7px;color:var(--ink)}
+.zad-ver .zad-upd{
+  display:inline-block;background:linear-gradient(160deg,var(--gold-2),var(--gold));
+  color:#231d02;border:none;border-radius:10px;padding:7px 14px;font-weight:900;font-size:12.5px;
+  font-family:inherit;
+}
+
+/* ---------- bottom nav ---------- */
+.bottomnav{
+  background:var(--card);border-top:1px solid var(--line);
+  box-shadow:0 -6px 20px rgba(0,0,0,.10);
+}
+.bottomnav button{color:var(--ink-2);font-weight:700}
+.bottomnav button .ni{display:flex;align-items:center;justify-content:center;height:22px}
+.bottomnav button .ni svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottomnav button.on{color:var(--gold)}
+.bottomnav button.on::before{background:linear-gradient(0deg,rgba(232,201,107,.20),transparent)}
+
+/* ---------- misc: hide leftovers that do not belong to the app ---------- */
+#voiceFab{display:none}
+.update-note{display:none !important}
+.zad-hide{display:none !important}
