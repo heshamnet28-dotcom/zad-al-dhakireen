@@ -327,9 +327,9 @@ function render(d){
     cnote.hidden = !d.contentDocs;
   }
 
-  document.getElementById("updated").textContent = "آخر تحديث: " +
-    fmt(d.at.getDate()) + "/" + fmt(d.at.getMonth()+1) + " " +
-    fmt(d.at.getHours()) + ":" + (d.at.getMinutes() < 10 ? "٠" : "") + fmt(d.at.getMinutes());
+  lastOkAt = d.at;
+  lastFail = false;
+  setUpdatedText();
   show("dash");
 }
 
@@ -428,12 +428,63 @@ function boot(){
   }).catch(showError);
 }
 
+/* ---------- آخر تحديث + التحديث التلقائي ---------- */
+var lastOkAt = null;
+var lastFail = false;
+var autoTimer = null;
+var REFRESH_MS = 60000;
+
+function setUpdatedText(){
+  var el = document.getElementById("updated");
+  if (!el) return;
+  if (!lastOkAt) { el.textContent = "آخر تحديث: —"; return; }
+  var t = "آخر تحديث: " +
+    fmt(lastOkAt.getDate()) + "/" + fmt(lastOkAt.getMonth()+1) + " " +
+    fmt(lastOkAt.getHours()) + ":" + (lastOkAt.getMinutes() < 10 ? "٠" : "") + fmt(lastOkAt.getMinutes());
+  if (lastFail) t += " — تعذّر التحديث، الأرقام المعروضة من آخر قراءة ناجحة";
+  el.textContent = t;
+  el.style.color = lastFail ? "#e8b96b" : "";
+}
+
+/* قراءة جديدة، والتبديل بس لما توصل — من غير ما الشاشة تفضى أو ترجع صفر */
+function refresh(){
+  if (document.hidden) return;
+  load().then(function(d){
+    lastFail = false;
+    render(d);
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ts:Date.now(), data:d})); } catch(e) {}
+  }).catch(function(){
+    lastFail = true;
+    setUpdatedText();
+  });
+}
+
+function startAuto(){
+  if (autoTimer) return;
+  autoTimer = setInterval(refresh, REFRESH_MS);
+}
+
+function stopAuto(){
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+}
+
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) { stopAuto(); }
+  else { refresh(); startAuto(); }
+});
+
 document.getElementById("refresh").addEventListener("click", function(){
   try { sessionStorage.removeItem(CACHE_KEY); } catch(e) {}
-  boot();
+  if (document.getElementById("dash").hidden && document.getElementById("st-empty").hidden &&
+      document.getElementById("st-error").hidden) {
+    boot();   /* أول تحميل لسه ما خلصش: نعيد الإقلاع */
+    return;
+  }
+  refresh();
 });
 
 boot();
+startAuto();
 </script>
 </body>
 </html>
