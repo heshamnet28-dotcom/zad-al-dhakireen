@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex" />
+<title>إحصائيات الاستخدام — زاد الذاكرين</title>
+<style>
+@font-face{font-family:"Tajawal";src:url("assets/Tajawal-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Tajawal";src:url("assets/Tajawal-Bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+:root{
+  --bg:#06140c; --card:#0c2a19; --card-2:#0a2316; --ink:#f6eed6; --ink-2:#c9b993;
+  --line:rgba(232,201,107,.28); --gold:#e8c96b; --gold-2:#f2d98a; --green:#0a5c30; --green-2:#0f7a41;
+  --warn:#e8b96b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Tajawal","Segoe UI",Tahoma,system-ui,sans-serif;
+  line-height:1.6; padding:14px 12px 34px; -webkit-text-size-adjust:100%;
+}
+body::after{content:"";position:fixed;inset:5px;border:1px solid var(--line);border-radius:14px;pointer-events:none;z-index:60}
+a{color:var(--gold-2);text-decoration:none}
+.hd{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}
+.hd .back{width:36px;height:36px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--gold-2);font-size:17px}
+.hd h1{font-size:19px;margin:0;font-weight:900}
+.hd .sub{font-size:12px;color:var(--ink-2);margin:1px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin:0 0 11px}
+.card h2{font-size:14px;margin:0 0 10px;font-weight:900;color:var(--gold-2)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;text-align:center}
+.kpi b{display:block;font-size:26px;font-weight:900;color:var(--gold-2);line-height:1.25}
+.kpi span{font-size:11.5px;color:var(--ink-2)}
+/* daily bars */
+.bars{display:flex;align-items:flex-end;gap:5px;height:118px;padding-top:4px}
+.bcol{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.bcol .bar{width:100%;background:linear-gradient(180deg,var(--gold-2),var(--gold));border-radius:4px 4px 2px 2px;min-height:2px}
+.bcol .bd{font-size:9px;color:var(--ink-2);white-space:nowrap}
+.bcol .bn{font-size:9.5px;color:var(--gold-2);font-weight:700}
+/* lists */
+ul.rows{list-style:none;margin:0;padding:0}
+ul.rows li{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(232,201,107,.16);font-size:13px}
+ul.rows li:last-child{border-bottom:0}
+ul.rows .nm{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.rows .track{flex:1 1 auto;height:7px;background:rgba(232,201,107,.14);border-radius:99px;overflow:hidden}
+ul.rows .fill{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));border-radius:99px}
+ul.rows .num{flex:0 0 auto;font-size:12px;color:var(--ink-2);min-width:42px;text-align:left}
+/* states */
+.state{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 18px;text-align:center;margin-top:8px}
+.state .ic{font-size:34px;line-height:1;margin-bottom:8px}
+.state h3{font-size:16px;margin:0 0 6px;color:var(--gold-2)}
+.state p{font-size:13px;color:var(--ink-2);margin:0 auto;max-width:34ch}
+.state .hint{margin-top:10px;font-size:11.5px;color:var(--ink-2);opacity:.85}
+.mockbar{background:rgba(232,120,80,.16);border:1px solid rgba(232,120,80,.55);color:#ffd9c8;
+  border-radius:11px;padding:8px 11px;font-size:12px;font-weight:700;margin-bottom:11px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:var(--ink-2)}
+.foot button{background:var(--green);border:1px solid var(--green-2);color:#fff;border-radius:10px;padding:7px 13px;font-family:inherit;font-size:12px;font-weight:700}
+.skel{height:12px;border-radius:8px;background:linear-gradient(90deg,rgba(232,201,107,.10),rgba(232,201,107,.22),rgba(232,201,107,.10));
+  background-size:200% 100%;animation:sh 1.2s linear infinite;margin:8px 0}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <a class="back" href="./" aria-label="رجوع إلى التطبيق">→</a>
+  <div>
+    <h1>إحصائيات الاستخدام</h1>
+    <p class="sub">زاد الذاكرين — أرقام حقيقية من الأجهزة المثبَّتة</p>
+  </div>
+</div>
+
+<div id="mockbar" class="mockbar" hidden>بيانات تجريبية للعرض فقط — ليست أرقامًا حقيقية</div>
+
+<main>
+  <section id="loading">
+    <div class="card"><div class="skel" style="width:60%"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:40%"></div></div>
+    <div class="card"><div class="skel" style="width:70%"></div><div class="skel" style="width:50%"></div></div>
+  </section>
+
+  <section id="st-empty" class="state" hidden>
+    <div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e8c96b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6z"/><path d="M12 14c0-3.9 3.1-7 7-7 0 3.9-3.1 7-7 7z"/></svg></div>
+    <h3>لسه مفيش بيانات</h3>
+    <p>أول ما حد يثبّت نسخة ١.٠.٦٢ ويفتح التطبيق، هتظهر هنا أعداد الفتح والأجهزة والشاشات الأكثر استخدامًا.</p>
+    <div class="hint">الصفحة بتقرأ من قاعدة البيانات مباشرة — مفيش أرقام لأن مفيش تسجيل لسه.</div>
+  </section>
+
+  <section id="st-error" class="state" hidden>
+    <div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e8c96b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6"/><path d="M15 3v6"/><path d="M6 9h12v3a6 6 0 0 1-12 0z"/><path d="M12 18v3"/></svg></div>
+    <h3 id="err-title">الصفحة مش متصلة بالبيانات</h3>
+    <p id="err-body">تعذّر الوصول لقاعدة البيانات. جرّب التحديث بعد شويّة.</p>
+    <div class="hint" id="err-hint" dir="ltr"></div>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="kpis">
+      <div class="kpi"><b id="k-total">٠</b><span>مرات فتح التطبيق</span></div>
+      <div class="kpi"><b id="k-installs">٠</b><span>أجهزة مثبَّتة</span></div>
+    </div>
+
+    <div class="card">
+      <h2>الفتح اليومي — آخر ١٤ يوم</h2>
+      <div class="bars" id="dayBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>الفتح حسب النسخة</h2>
+      <ul class="rows" id="verList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>أكثر الشاشات استخدامًا</h2>
+      <ul class="rows" id="screenList"></ul>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span id="updated">آخر تحديث: —</span>
+    <button id="refresh" type="button">تحديث</button>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   إعدادات القراءة من Firestore
+   ---------------------------------------------------------------------
+   المجموعات التي يكتب فيها التطبيق (إنشاء فقط، وقراءة عامة):
+     zad_usage    مستند لكل فتح ولكل شاشة:
+                  type: "open" | "screen"
+                  ts:   timestamp (serverTimestamp)   ← مطلوب كـ timestamp
+                  installId: نص
+                  ver:  نص مثل "1.0.62"
+                  model: نص
+                  build: نص  ("release" | "debug")
+                  screen: نص (لمستندات الشاشات فقط)
+     zad_installs مستند لكل تثبيت، ومعرّفه هو installId نفسه.
+   الفهرسة المطلوبة (فهرس مركّب واحد):
+     zad_usage:  type ASC , ts ASC
+   لو الفهرس ناقص، Firestore يرجّع 400 مع رابط إنشاء الفهرس في الرسالة،
+   والصفحة تعرض تنبيهًا واضحًا بدل ما تبان فاضية.
+   ===================================================================== */
+var PROJECT = "zad-aldhakireen";
+var KEY = "AIzaSyCG0jOPR40ux-oBUAl8jOh-_WuX7ukXs5s"; // نفس المفتاح المستخدم في التطبيق لقراءة /zad/release
+var BASE = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
+var USAGE = "zad_usage";
+var INSTALLS = "zad_installs";
+
+/* أسماء الشاشات زي ما التطبيق بيسجّلها — لازم تطابق النصوص بالحرف */
+var SCREENS = [
+  "الرئيسية","الأذكار","المصحف","مواقيت الصلاة","القبلة","المساجد والمصليات",
+  "السبحة الإلكترونية","الصلاة على النبي","أسماء الله الحسنى","وضع قبل النوم",
+  "الثلث الأخير من الليل","دليل الحج والعمرة","حاسبة الزكاة","المناسبات الإسلامية",
+  "المكتبة الصوتية","نوادر القراءات","الإذاعة","تحميلات الصوت","الختمة","خطة الحفظ",
+  "تفسير القرآن","البحث في القرآن","الموسوعة","عالم الأطفال","المسابقة الأسبوعية",
+  "تحدي اليوم","المفضلة","إحصائيات عبادتي","الإعدادات","حسابي وبياناتي"
+];
+var VERSIONS = ["1.0.62"];
+var DAYS = 14;
+var CACHE_KEY = "zad_stats_v1";
+var CACHE_MS = 5 * 60 * 1000;
+
+var qs = new URLSearchParams(location.search);
+var MOCK = qs.get("mock") === "1";
+var DEMO = qs.get("demo"); // empty | error — للعرض المحلي فقط
+
+var AR = "٠١٢٣٤٥٦٧٨٩";
+function fmt(n){
+  return String(n).replace(/[0-9]/g, function(d){ return AR[+d]; }).replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
+}
+function dayKey(d){ return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function dayLabel(d){ return fmt(d.getDate()) + "/" + fmt(d.getMonth()+1); }
+function startOfDay(d){ var x = new Date(d); x.setHours(0,0,0,0); return x; }
+
+function aggBody(coll, filters){
+  var q = { from:[{collectionId:coll}], select:{fields:[{fieldPath:"__name__"}]} };
+  if (filters && filters.length) {
+    q.where = filters.length === 1 ? filters[0] : {compositeFilter:{op:"AND", filters:filters}};
+  }
+  return { structuredAggregationQuery:{ structuredQuery:q, aggregations:[{alias:"n", count:{}}] } };
+}
+function eq(f,v){ return {fieldFilter:{field:{fieldPath:f}, op:"EQUAL", value:{stringValue:v}}}; }
+function gteTs(f,iso){ return {fieldFilter:{field:{fieldPath:f}, op:"GREATER_THAN_OR_EQUAL", value:{timestampValue:iso}}}; }
+function ltTs(f,iso){ return {fieldFilter:{field:{fieldPath:f}, op:"LESS_THAN", value:{timestampValue:iso}}}; }
+
+function count(coll, filters){
+  return fetch(BASE + ":runAggregationQuery?key=" + KEY, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(aggBody(coll, filters))
+  }).then(function(r){
+    if (!r.ok) {
+      return r.text().then(function(t){
+        var e = new Error("firestore " + r.status);
+        e.status = r.status; e.body = t;
+        throw e;
+      });
+    }
+    return r.json();
+  }).then(function(j){
+    var v = j && j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n;
+    return v && v.integerValue ? parseInt(v.integerValue, 10) : 0;
+  });
+}
+
+function currentVersion(){
+  return fetch(BASE + "/zad/release?key=" + KEY)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ return j && j.fields && j.fields.ver ? j.fields.ver.stringValue : null; })
+    .catch(function(){ return null; });
+}
+
+function load(){
+  var now = new Date();
+  var days = [];
+  for (var i = DAYS - 1; i >= 0; i--) {
+    var s = startOfDay(new Date(now.getTime() - i * 86400000));
+    var e = new Date(s.getTime() + 86400000);
+    days.push({ start:s, end:e, label:dayLabel(s) });
+  }
+
+  var versions = VERSIONS.slice();
+
+  var jobs = [];
+  jobs.push(count(USAGE, [eq("type","open")]));                    // 0 total opens
+  jobs.push(count(INSTALLS, []));                                  // 1 installs
+  days.forEach(function(d){                                        // 2.. days
+    jobs.push(count(USAGE, [eq("type","open"), gteTs("ts", d.start.toISOString()), ltTs("ts", d.end.toISOString())]));
+  });
+  versions.forEach(function(v){                                    // versions
+    jobs.push(count(USAGE, [eq("type","open"), eq("ver", v)]));
+  });
+  SCREENS.forEach(function(s){                                     // screens
+    jobs.push(count(USAGE, [eq("screen", s)]));
+  });
+
+  return Promise.all(jobs).then(function(res){
+    var i = 0;
+    var total = res[i++];
+    var installs = res[i++];
+    var daily = days.map(function(d){ return {label:d.label, n:res[i++]}; });
+    var vers = versions.map(function(v){ return {name:v, n:res[i++]}; });
+    var screens = SCREENS.map(function(s){ return {name:s, n:res[i++]}; })
+      .filter(function(x){ return x.n > 0; })
+      .sort(function(a,b){ return b.n - a.n; })
+      .slice(0, 8);
+    return { total:total, installs:installs, daily:daily, versions:vers, screens:screens, at:new Date() };
+  });
+}
+
+/* ---------- rendering ---------- */
+function show(id){
+  ["loading","st-empty","st-error","dash"].forEach(function(x){
+    document.getElementById(x).hidden = (x !== id);
+  });
+}
+
+function render(d){
+  if (!d.total && !d.installs) { show("st-empty"); return; }
+  document.getElementById("k-total").textContent = fmt(d.total);
+  document.getElementById("k-installs").textContent = fmt(d.installs);
+
+  var max = 1;
+  d.daily.forEach(function(x){ if (x.n > max) max = x.n; });
+  var bars = document.getElementById("dayBars");
+  bars.textContent = "";
+  d.daily.forEach(function(x, idx){
+    var col = document.createElement("div"); col.className = "bcol";
+    var n = document.createElement("div"); n.className = "bn"; n.textContent = x.n ? fmt(x.n) : "";
+    var b = document.createElement("div"); b.className = "bar";
+    b.style.height = Math.max(2, Math.round((x.n / max) * 88)) + "px";
+    var lab = document.createElement("div"); lab.className = "bd";
+    lab.textContent = (idx % 2 === 0 || idx === d.daily.length - 1) ? x.label : "";
+    col.appendChild(n); col.appendChild(b); col.appendChild(lab);
+    bars.appendChild(col);
+  });
+
+  fillRows("verList", d.versions.map(function(v){ return {name:"نسخة " + v.name, n:v.n}; }));
+  fillRows("screenList", d.screens.map(function(s){ return {name:s.name, n:s.n}; }), "مفيش شاشات مسجّلة لسه");
+
+  document.getElementById("updated").textContent = "آخر تحديث: " +
+    fmt(d.at.getDate()) + "/" + fmt(d.at.getMonth()+1) + " " +
+    fmt(d.at.getHours()) + ":" + (d.at.getMinutes() < 10 ? "٠" : "") + fmt(d.at.getMinutes());
+  show("dash");
+}
+
+function fillRows(id, rows, emptyText){
+  var ul = document.getElementById(id);
+  ul.textContent = "";
+  if (!rows.length) {
+    var li = document.createElement("li");
+    li.style.color = "var(--ink-2)"; li.style.fontSize = "12px";
+    li.textContent = emptyText || "لا يوجد بعد";
+    ul.appendChild(li); return;
+  }
+  var max = 1;
+  rows.forEach(function(r){ if (r.n > max) max = r.n; });
+  rows.forEach(function(r){
+    var li = document.createElement("li");
+    var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+    var tr = document.createElement("span"); tr.className = "track";
+    var fl = document.createElement("span"); fl.className = "fill";
+    fl.style.width = Math.round((r.n / max) * 100) + "%";
+    tr.appendChild(fl);
+    var num = document.createElement("span"); num.className = "num"; num.textContent = fmt(r.n);
+    li.appendChild(nm); li.appendChild(tr); li.appendChild(num);
+    ul.appendChild(li);
+  });
+}
+
+function showError(err){
+  var t = document.getElementById("err-title");
+  var b = document.getElementById("err-body");
+  var h = document.getElementById("err-hint");
+  if (err && err.status === 403) {
+    t.textContent = "الصفحة مش متصلة بالبيانات";
+    b.textContent = "قاعدة البيانات رافضة القراءة. الصلاحيات لسه مش مفتوحة للمجموعتين اللي الصفحة بتقرأ منهم.";
+    h.textContent = "zad_usage · zad_installs — محتاجة قراءة عامة (read)";
+  } else if (err && err.status === 400 && /index/i.test(err.body || "")) {
+    t.textContent = "محتاج فهرس واحد";
+    b.textContent = "الاستعلام محتاج فهرس مركّب على zad_usage: النوع (type) والتاريخ (ts).";
+    h.textContent = "رابط إنشاء الفهرس موجود في رسالة الخطأ في Firestore Console.";
+  } else {
+    t.textContent = "تعذّر الوصول للبيانات";
+    b.textContent = "الشبكة أو قاعدة البيانات مش متاحة دلوقتي. جرّب تحديث الصفحة.";
+    h.textContent = err && err.message ? err.message : "";
+  }
+  show("st-error");
+}
+
+/* ---------- mock (للعرض فقط) ---------- */
+function mockData(){
+  var now = new Date();
+  var daily = [];
+  var base = [3,5,4,9,12,8,15,22,18,26,31,27,34,41];
+  for (var i = 0; i < DAYS; i++) {
+    var d = new Date(now.getTime() - (DAYS - 1 - i) * 86400000);
+    daily.push({label:dayLabel(d), n: base[i]});
+  }
+  return {
+    total: 275, installs: 96, at: now, daily: daily,
+    versions: [{name:"1.0.62", n:268},{name:"1.0.61", n:7}],
+    screens: [
+      {name:"الرئيسية", n:275},{name:"الأذكار", n:184},{name:"المصحف", n:131},
+      {name:"السبحة الإلكترونية", n:96},{name:"مواقيت الصلاة", n:88},
+      {name:"الصلاة على النبي", n:74},{name:"عالم الأطفال", n:39},{name:"الإعدادات", n:22}
+    ]
+  };
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  if (DEMO === "empty") { show("st-empty"); return; }
+  if (DEMO === "error") { showError({status:403}); return; }
+  if (MOCK) {
+    document.getElementById("mockbar").hidden = false;
+    render(mockData());
+    return;
+  }
+  show("loading");
+  var cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null"); } catch(e) {}
+  if (cached && cached.ts && (Date.now() - cached.ts) < CACHE_MS && cached.data) {
+    cached.data.at = new Date(cached.ts);
+    render(cached.data);
+    return;
+  }
+  currentVersion().then(function(v){
+    if (v && VERSIONS.indexOf(v) < 0) VERSIONS.unshift(v);
+  }).then(load).then(function(data){
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ts:Date.now(), data:data})); } catch(e) {}
+    render(data);
+  }).catch(showError);
+}
+
+document.getElementById("refresh").addEventListener("click", function(){
+  try { sessionStorage.removeItem(CACHE_KEY); } catch(e) {}
+  boot();
+});
+
+boot();
+</script>
+</body>
+</html>
