@@ -1,4 +1,4 @@
-const C='zad-v5';
+const C='zad-v4';
 const ASSETS=[
   './','./index.html','./manifest.webmanifest','./icon.svg',
   './assets/app-theme.css','./assets/content.json','./assets/app-shell.js',

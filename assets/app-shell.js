@@ -119,41 +119,29 @@
     if (!card) return;
     var wrap = card.querySelector(".home-salawat");
     if (!wrap) return;
-    if (!wrap.dataset.zad) {
-      wrap.dataset.zad = "1";
-      wrap.addEventListener("click", function () {
+    wrap.dataset.zad = "1";
+
+    var c = $(".zad-count", wrap);
+    if (!c) {
+      c = document.createElement("div");
+      c.className = "zad-count";
+      wrap.appendChild(c);
+    }
+    /* the number lives inside the press circle, as the app's ArtCard does */
+    var t = $("#salawatToday");
+    if (t && t.parentElement !== c) {
+      c.textContent = "";
+      c.appendChild(t);
+    }
+    if (!c.dataset.zad) {
+      c.dataset.zad = "1";
+      c.setAttribute("role", "button");
+      c.setAttribute("aria-label", "اضغط الدايرة للعدّ");
+      c.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         var tap = $("#salawatTap");
         if (tap) tap.click();
-        var c = $(".zad-count", wrap);
-        var t = $("#salawatToday");
-        if (c && t) c.textContent = t.textContent;
       });
-    }
-    if ($(".zad-count", wrap)) return;
-    var c = document.createElement("div");
-    c.className = "zad-count";
-    c.setAttribute("role", "button");
-    c.setAttribute("aria-label", "افتح عدّاد الصلاة على النبي");
-    c.textContent = ($("#salawatToday") && $("#salawatToday").textContent) || "0";
-    c.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      var open = $("#salawatOpen");
-      if (open) open.click();
-    });
-    wrap.appendChild(c);
-    var sc = wrap.querySelector(".sc");
-    if (sc && !sc.dataset.zad) {
-      sc.dataset.zad = "1";
-      var goal = ($("#salawatGoalLbl") && $("#salawatGoalLbl").textContent) || "100";
-      sc.innerHTML = 'اليوم <b id="zadSalToday">0</b> من ورد ' + goal;
-    }
-    var t = $("#salawatToday");
-    if (t && window.MutationObserver) {
-      new MutationObserver(function () {
-        c.textContent = t.textContent;
-        var z = document.getElementById("zadSalToday");
-        if (z) z.textContent = t.textContent;
-      }).observe(t, { childList: true, characterData: true, subtree: true });
     }
   }
 
@@ -315,6 +303,10 @@
     "أنشطتي": "cat_activity.png", "البحث": "cat_search.png", "الإعدادات": "cat_settings.png",
     "عالم أطفال": "cat_kids.png", "حسابي وبياناتي": "ix_s4_08.png",
 
+    "أذكار الاستيقاظ": "ix_s1_03.png", "أذكار المسجد": "ix_s1_04.png",
+    "المساجد والمصليات": "ix_s1_04.png", "السبحة الإلكترونية": "ix_s2_01.png",
+    "وضع قبل النوم": "ix_s1_02.png", "أدعية الأنبياء": "ix_s3_09.png",
+    "فضائل": "ix_s2_14.png",
     "أذكار الصباح": "ix_s1_03.png", "أذكار المساء": "ix_s1_01.png", "أذكار النوم": "ix_s1_02.png",
     "أذكار الصلاة": "ix_s1_04.png", "أذكار بعد الصلاة": "ix_s1_05.png", "أذكار الرقية": "ix_s1_06.png",
     "أذكار المنزل": "ix_s1_07.png", "أذكار الطعام والشراب": "ix_s1_08.png",
@@ -332,7 +324,7 @@
     "المصحف الشريف": "ix_s2_02.png", "الختمة": "ix_s2_03.png", "الختمة الذكية": "ix_s2_04.png",
     "الختمة الجماعية والتحديات": "ix_s2_05.png", "خطة الحفظ للكبار": "ix_s2_06.png",
     "البحث في القرآن": "ix_s2_07.png", "ترجمات المعاني": "ix_s2_08.png",
-    "آيات لقلبك": "ix_s2_09.png", "مواقيت الصلاة": "ix_s2_10.png", "القبلة": "ix_s2_12.png",
+    "آيات لقلبك": "ix_s2_09.png", "مواقيت الصلاة": "ix_s2_10.png", "متابعة الصلاة": "ix_s2_11.png", "القبلة": "ix_s2_12.png",
     "المكتبة الصوتية": "ix_s2_13.png", "نوادر القراءات": "ix_s2_14.png",
     "الإذاعة": "ix_s2_15.png", "تحميلات الصوت": "ix_s2_16.png",
     "أسماء الله الحسنى": "ix_n_names.png", "الثلث الأخير من الليل": "ix_s3_01.png",
@@ -348,16 +340,22 @@
      The app builds the tile icon image only when the name starts with "@";
      with no name it adds no image at all and the cell keeps just its
      coloured background and its title. So these tiles carry no glyph. */
-  var NO_ICON = ["الاستيقاظ", "أذكار المسجد", "المساجد", "السبحة",
-                 "وضع قبل النوم", "أدعية الأنبياء", "فضائل", "ركن الأطفال",
-                 "الصلاة على النبي"];
+  var NO_ICON = [];
+  var IX_TABLE = [["الصباح", "ix_s1_03"], ["المساء", "ix_s1_01"], ["النوم", "ix_s1_02"], ["أذكار الصلاة", "ix_s1_04"], ["بعد الصلاة", "ix_s1_05"], ["الرقية", "ix_s1_06"], ["المنزل", "ix_s1_07"], ["الطعام", "ix_s1_08"], ["الوضوء", "ix_s1_09"], ["اللباس", "ix_s1_10"], ["السفر", "ix_s1_11"], ["الأذان", "ix_s1_12"], ["الاستخارة", "ix_n_istikhara"], ["المطر", "ix_s1_14"], ["المريض", "ix_s1_15"], ["المجلس", "ix_s1_16"], ["أدعية جامعة", "ix_s2_01"], ["المصحف الشريف", "ix_s2_02"], ["الختمة الذكية", "ix_s2_04"], ["الختمة الجماعية", "ix_s2_05"], ["الختمة", "ix_s2_03"], ["خطة الحفظ", "ix_s2_06"], ["البحث في القرآن", "ix_s2_07"], ["ترجمات", "ix_s2_08"], ["آيات لقلبك", "ix_s2_09"], ["مواقيت", "ix_s2_10"], ["متابعة الصلاة", "ix_s2_11"], ["القبلة", "ix_s2_12"], ["المكتبة الصوتية", "ix_s2_13"], ["نوادر", "ix_s2_14"], ["الإذاعة", "ix_s2_15"], ["تحميلات", "ix_s2_16"], ["أسماء الله", "ix_n_names"], ["الثلث الأخير", "ix_s3_01"], ["رمضان", "ix_s3_02"], ["المواسم", "ix_s3_03"], ["الحج", "ix_s3_04"], ["الزكاة", "ix_s3_05"], ["المناسبات", "ix_s3_06"], ["التقويم", "ix_s3_07"], ["تفسير", "ix_s3_08"], ["الأنبياء", "ix_s3_09"], ["أحاديث", "ix_s3_10"], ["السيرة", "ix_s4_13"], ["الصحابة", "ix_s3_11"], ["المكتبة", "ix_s3_12"], ["فتاوى", "ix_s3_13"], ["العقيدة", "ix_s3_14"], ["قصص قرآن", "ix_s3_15"], ["وصايا", "ix_s4_14"], ["التاريخ الإسلامي", "ix_s3_16"], ["أسئلة", "ix_s4_01"], ["المفضلة", "ix_s4_10"], ["إحصائيات", "ix_s4_02"], ["المسابقة", "ix_s4_03"], ["تحدي اليوم", "ix_s4_04"], ["بطاقات المشاركة", "ix_s4_05"], ["البحث الصوتي", "ix_s4_06"], ["بحث", "ix_s4_11"], ["ix_s4_11", "ix_s4_07"], ["حسابي", "ix_s4_08"], ["لوحة التحكم", "ix_s4_09"]];
+  function ixFor(name){
+    for (var i=0;i<IX_TABLE.length;i++){
+      if (name.indexOf(IX_TABLE[i][0])>=0) return IX_TABLE[i][1];
+    }
+    return null;
+  }
+
 
   function paintSectionIcons() {
     $$("#detailBody .cat-tile").forEach(function (t) {
       var b = t.querySelector("b");
       if (!b) return;
       var name = b.textContent.trim();
-      var file = TILE_ICONS[name];
+      var file = TILE_ICONS[name] || ixFor(name);
       var ic = t.querySelector(".ct-ic");
       if (!file) {
         if (!ic || ic.dataset.zadBlank === "1") return;
@@ -396,6 +394,7 @@
     safe(addRadio);
     safe(paintTiles);
     safe(paintSectionIcons);
+    safe(salawatPop);
     safe(kidsIcon);
     safe(salawatArt);
     safe(adhkarArt);
@@ -408,6 +407,21 @@
         if (!el.textContent.trim()) el.textContent = "\u2726";
       });
     });
+  }
+
+
+  /* ---------- electronic tasbih — the app's ToolsUI.tasbeeh ---------- */
+  /* the app's ArtCard.setCount pops the number and flashes it on every press */
+  function salawatPop() {
+    var n = document.getElementById("salawatToday");
+    if (!n || n.dataset.zadPop === "1" || !window.MutationObserver) return;
+    n.dataset.zadPop = "1";
+    new MutationObserver(function () {
+      n.classList.remove("pop");
+      void n.offsetWidth;
+      n.classList.add("pop");
+      setTimeout(function () { n.classList.remove("pop"); }, 170);
+    }).observe(n, { childList: true, characterData: true, subtree: true });
   }
 
   function boot() {
